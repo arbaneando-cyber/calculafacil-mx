@@ -1,0 +1,17 @@
+# Calcula Fácil MX
+
+> Calculadoras gratis y fáciles en español para México: pensión IMSS Ley 73, Modalidad 40, aguinaldo, ganancias de Airbnb, precio de venta, punto de equilibrio, ayuno intermitente, presión arterial y más. Con la fórmula explicada y fuentes oficiales.
+
+## Calculadoras
+
+- [Calculadora de pensión IMSS Ley 73](https://calculafacil-mx.pages.dev/calculadora-pension-ley-73/): Calcula gratis cuánto te toca de pensión del IMSS por Ley 73 con tus semanas cotizadas, tu salario promedio y tu edad. Cifras 2026, fórmula oficial explicada paso a paso.
+- [¿Cuánto cuesta la Modalidad 40 al mes?](https://calculafacil-mx.pages.dev/calculadora-modalidad-40-costo/): Calcula cuánto pagas al mes y al año en la Modalidad 40 del IMSS en 2026 con las nuevas reglas: tu último salario más hasta 1 UMA.
+- [Calculadora de aguinaldo 2026](https://calculafacil-mx.pages.dev/calculadora-aguinaldo-2026/): Calcula tu aguinaldo 2026 en México: monto proporcional por días trabajados, parte exenta de ISR (30 UMA) y cuánto te podrían retener.
+- [¿Cuánto gana de verdad tu Airbnb?](https://calculafacil-mx.pages.dev/calculadora-ganancias-airbnb/): Calcula cuánto te queda al mes de tu Airbnb en México después de la comisión, la retención de ISR, la limpieza y los gastos fijos.
+- [¿Cuánto cobrar por noche en tu Airbnb?](https://calculafacil-mx.pages.dev/calculadora-precio-por-noche-airbnb/): Calcula el precio mínimo por noche para tu Airbnb según tus gastos, la ocupación que esperas y la ganancia que quieres al mes.
+- [Calculadora de precio de venta y margen de ganancia](https://calculafacil-mx.pages.dev/calculadora-precio-de-venta-y-margen/): Calcula a qué precio vender tu producto para ganar el margen que quieres, con IVA incluido, y cuánto ganas de verdad por pieza.
+- [Calculadora de punto de equilibrio](https://calculafacil-mx.pages.dev/calculadora-punto-de-equilibrio/): Calcula cuántas piezas y cuánto dinero tienes que vender al mes para cubrir tus gastos fijos y empezar a ganar.
+- [Convierte tu receta de horno a freidora de aire](https://calculafacil-mx.pages.dev/convertir-receta-de-horno-a-freidora-de-aire/): Pon la temperatura y el tiempo de tu receta de horno y te decimos cuánto ponerle en la freidora de aire, en grados centígrados o Fahrenheit.
+- [Calculadora de horario de ayuno intermitente](https://calculafacil-mx.pages.dev/calculadora-ayuno-intermitente/): Pon la hora de tu última comida y el tipo de ayuno (12:12, 14:10, 16:8, 18:6, 20:4) y te decimos a qué hora romper el ayuno y tu ventana para comer.
+- [¿Tu presión está bien? Interpreta tu lectura](https://calculafacil-mx.pages.dev/interpretar-presion-arterial/): Escribe tu presión (sistólica y diastólica, por ejemplo 120/80) y te decimos en qué categoría está: normal, elevada, hipertensión etapa 1 o 2, o crisis.
+- [¿Cuánto tiempo de pantalla le toca a tu hijo?](https://calculafacil-mx.pages.dev/tiempo-de-pantalla-recomendado-por-edad/): Pon la edad de tu hijo y las horas que pasa frente a pantallas, y te decimos qué recomiendan la OMS y los pediatras, y cuánto tendrías que bajar.
