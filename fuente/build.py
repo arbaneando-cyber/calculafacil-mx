@@ -69,8 +69,8 @@ def campo_html(f):
     if t == "select":
         ops = "".join(f'<option value="{e(v)}"{" selected" if v == f["value"] else ""}>{e(l)}</option>' for v, l in f["opciones"])
         ctrl = f'<select id="{f["id"]}">{ops}</select>'
-    elif t == "time":
-        ctrl = f'<input id="{f["id"]}" type="time" value="{e(f["value"])}">'
+    elif t in ("time", "date"):
+        ctrl = f'<input id="{f["id"]}" type="{t}" value="{e(f["value"])}">'
     else:
         ctrl = f'<input id="{f["id"]}" type="number" inputmode="decimal" value="{e(f["value"])}" step="{f.get("step", "any")}">'
     ay = f'<div class="ayuda">{e(f["ayuda"])}</div>' if f.get("ayuda") else ""
@@ -91,7 +91,7 @@ def calc_pagina(c, todas):
     ids = [f["id"] for f in c["campos"]]
     tipos = {f["id"]: f.get("type", "number") for f in c["campos"]}
     lect = ",".join(
-        f'{i}:' + (f'document.getElementById("{i}").value' if tipos[i] == "time" else f'parseFloat(document.getElementById("{i}").value)||0')
+        f'{i}:' + (f'document.getElementById("{i}").value' if tipos[i] in ("time", "date") else f'parseFloat(document.getElementById("{i}").value)||0')
         for i in ids)
     script = f"""<script>(function(){{{JS_AYUDAS}
 function calc(v){{{c['js']}}}

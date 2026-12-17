@@ -408,3 +408,247 @@ return '<p class="grande">'+(dif>0?'Bajar '+num(dif,1)+' h al día':'Va bien')+'
     producto="pantallas",
     fuentes="OMS, directrices sobre actividad física, sedentarismo y sueño para menores de 5 años (2019); Academia Americana de Pediatría.",
 ))
+
+# ================================================================ TANDA 2 (17 dic 2026)
+VAC_JS = "function vacDias(a){ if(a<1) return 12; if(a<=5) return 12+2*(a-1); return 20+2*Math.ceil((a-5)/5); }"
+
+C.append(dict(
+    slug="calculadora-finiquito-y-liquidacion",
+    categoria="Trabajo y dinero",
+    titulo="Calculadora de finiquito y liquidación 2026 México (LFT)",
+    h1="Calculadora de finiquito y liquidación",
+    desc="Calcula tu finiquito o tu liquidación en México con la Ley Federal del Trabajo 2026: aguinaldo y vacaciones proporcionales, prima vacacional, prima de antigüedad e indemnización de 3 meses.",
+    intro="Si renuncias te toca el finiquito. Si te despiden sin causa justificada te toca la liquidación, que es el finiquito más una indemnización. Pon tus fechas y tu salario.",
+    campos=[
+        dict(id="sal", label="Tu salario diario ($)", value=400, step=1, ayuda="Si ganas por mes, divide tu sueldo mensual entre 30."),
+        dict(id="ini", label="Fecha en que entraste a trabajar", type="date", value="2021-03-01"),
+        dict(id="fin", label="Fecha de tu último día", type="date", value="2026-12-15"),
+        dict(id="pend", label="Días trabajados que todavía no te pagan", value=0, step=1),
+        dict(id="tipo", label="¿Cómo terminó tu trabajo?", type="select", value=0,
+             opciones=[(0, "Renuncié (finiquito)"), (1, "Me despidieron sin causa (liquidación)")]),
+        dict(id="veinte", label="¿Sumar 20 días por año?", type="select", value=0,
+             opciones=[(0, "No"), (1, "Sí (solo en casos especiales, ver abajo)")]),
+    ],
+    js=VAC_JS + """
+var a=new Date(v.ini+'T00:00:00'), b=new Date(v.fin+'T00:00:00'); if(!(b>a)) return '<p class="alerta">Revisa las fechas: el último día debe ser después de la fecha de entrada.</p>';
+var DIA=86400000, anios=b.getFullYear()-a.getFullYear(); var aniv=new Date(a); aniv.setFullYear(a.getFullYear()+anios); if(aniv>b){anios--; aniv.setFullYear(aniv.getFullYear()-1);}
+var desdeAniv=Math.round((b-aniv)/DIA)+1, enero=new Date(b.getFullYear(),0,1), dAno=Math.round((b-(a>enero?a:enero))/DIA)+1;
+var ag=v.sal*15*dAno/365, dv=vacDias(anios+1), vac=v.sal*dv*desdeAniv/365, prima=vac*0.25, pend=v.sal*v.pend;
+var antigTot=(b-a)/DIA/365, salPA=Math.min(v.sal,2*SM), pa=0;
+if (v.tipo===1 || antigTot>=15) pa=12*salPA*antigTot;
+var ind=v.tipo===1?90*v.sal:0, veinte=(v.tipo===1&&v.veinte)?20*v.sal*antigTot:0;
+var tot=pend+ag+vac+prima+pa+ind+veinte;
+return '<p class="grande">'+dinero(tot)+(v.tipo?' de liquidación':' de finiquito')+'</p>'+
+ '<table><tr><td>Antigüedad</td><td>'+num(antigTot,2)+' años</td></tr>'+
+ (pend?'<tr><td>Días pendientes de pago</td><td>'+dinero(pend)+'</td></tr>':'')+
+ '<tr><td>Aguinaldo proporcional ('+dAno+' días de '+b.getFullYear()+')</td><td>'+dinero(ag)+'</td></tr>'+
+ '<tr><td>Vacaciones proporcionales ('+dv+' días por año)</td><td>'+dinero(vac)+'</td></tr>'+
+ '<tr><td>Prima vacacional (25 %)</td><td>'+dinero(prima)+'</td></tr>'+
+ (pa?'<tr><td>Prima de antigüedad (12 días por año)</td><td>'+dinero(pa)+'</td></tr>':'')+
+ (ind?'<tr><td>Indemnización (3 meses)</td><td>'+dinero(ind)+'</td></tr>':'')+
+ (veinte?'<tr><td>20 días por año</td><td>'+dinero(veinte)+'</td></tr>':'')+'</table>'+
+ '<p class="nota">Es una estimación antes de impuestos. Si ya tomaste vacaciones de este año, réstalas. Para un despido, revisa tu caso en la Procuraduría Federal de la Defensa del Trabajo (Profedet), que es gratis.</p>';
+""",
+    explicacion="""
+<p><b>Finiquito</b> (te toca siempre, aunque renuncies): días trabajados sin pagar + aguinaldo proporcional (15 días × días trabajados en el año ÷ 365) + vacaciones proporcionales + prima vacacional del 25 %.</p>
+<p><b>Vacaciones</b> desde la reforma de 2023 (art. 76 LFT): 12 días el primer año y 2 más cada año hasta 20 en el quinto; después, 2 días más cada 5 años.</p>
+<p><b>Prima de antigüedad</b> (art. 162): 12 días por año trabajado, con salario tope de 2 salarios mínimos ($630.08 diarios en 2026). Te toca si te despiden o, si renuncias, solo con 15 años o más.</p>
+<p><b>Liquidación</b> por despido injustificado (art. 48 y 50): finiquito + 3 meses de salario + prima de antigüedad. Los <b>20 días por año</b> aplican sobre todo cuando el patrón se niega a reinstalarte; por eso aquí es opcional.</p>""",
+    faqs=[
+        ("¿Cuál es la diferencia entre finiquito y liquidación?", "El finiquito es lo que te deben por lo trabajado (te toca siempre). La liquidación es el finiquito más la indemnización cuando te despiden sin causa justificada."),
+        ("¿Cuántos días de vacaciones me tocan en 2026?", "12 días el primer año, 14 el segundo, 16 el tercero, 18 el cuarto y 20 el quinto. Del sexto al décimo, 22 días."),
+        ("¿Si renuncio me toca prima de antigüedad?", "Solo si tienes 15 años o más trabajando ahí."),
+        ("¿Dónde me asesoran gratis si me despidieron?", "En la Procuraduría Federal de la Defensa del Trabajo (Profedet), sin costo."),
+    ],
+    producto="negocio",
+    fuentes="Ley Federal del Trabajo (arts. 48, 50, 76, 80, 87 y 162, con la reforma de vacaciones de 2023), CONASAMI (salario mínimo 2026).",
+))
+
+C.append(dict(
+    slug="dias-de-vacaciones-por-antiguedad-2026",
+    categoria="Trabajo y dinero",
+    titulo="¿Cuántos días de vacaciones me tocan en 2026? Calculadora y tabla",
+    h1="¿Cuántos días de vacaciones te tocan?",
+    desc="Calcula tus días de vacaciones según tu antigüedad con la ley de 2026 (vacaciones dignas) y cuánto te toca de prima vacacional.",
+    intro="Desde 2023 la ley da más vacaciones. Pon tus años trabajando en la empresa y tu salario.",
+    campos=[
+        dict(id="anios", label="Años cumplidos trabajando en la empresa", value=1, step=1, ayuda="Si aún no cumples un año, pon 1: te tocan las del primer año al cumplirlo."),
+        dict(id="sal", label="Tu salario diario ($)", value=400, step=1),
+    ],
+    js=VAC_JS + """
+var a=Math.max(1,Math.round(v.anios)), d=vacDias(a), pago=d*v.sal, pr=pago*0.25;
+return '<p class="grande">'+d+' días de vacaciones</p>'+
+ '<table><tr><td>Pago de tus días de vacaciones</td><td>'+dinero(pago)+'</td></tr>'+
+ '<tr><td>Prima vacacional (25 %)</td><td>'+dinero(pr)+'</td></tr>'+
+ '<tr><td>El próximo año te tocarán</td><td>'+vacDias(a+1)+' días</td></tr></table>'+
+ '<p class="nota">La prima vacacional es mínimo 25 % del pago de tus días de vacaciones. Tu empresa puede darte más, nunca menos.</p>';
+""",
+    explicacion="""
+<table><tr><th>Años trabajados</th><th>Días de vacaciones</th></tr>
+<tr><td>1</td><td>12</td></tr><tr><td>2</td><td>14</td></tr><tr><td>3</td><td>16</td></tr><tr><td>4</td><td>18</td></tr><tr><td>5</td><td>20</td></tr>
+<tr><td>6 a 10</td><td>22</td></tr><tr><td>11 a 15</td><td>24</td></tr><tr><td>16 a 20</td><td>26</td></tr><tr><td>21 a 25</td><td>28</td></tr><tr><td>26 a 30</td><td>30</td></tr></table>
+<p>Así quedó el artículo 76 de la Ley Federal del Trabajo con la reforma de "vacaciones dignas" (vigente desde el 1 de enero de 2023). Al menos 12 días deben ser seguidos si tú quieres.</p>""",
+    faqs=[
+        ("¿Cuántos días de vacaciones me tocan con 1 año?", "12 días."),
+        ("¿Cuántos días de vacaciones me tocan con 5 años?", "20 días."),
+        ("¿Cuánto es la prima vacacional?", "Mínimo 25 % de lo que te pagan por tus días de vacaciones."),
+    ],
+    producto="negocio",
+    fuentes="Ley Federal del Trabajo (arts. 76, 78 y 80), reforma publicada en el DOF el 27 de diciembre de 2022.",
+))
+
+C.append(dict(
+    slug="pension-a-los-60-o-a-los-65",
+    categoria="Pensión y retiro",
+    titulo="¿Me pensiono a los 60 o a los 65? Calculadora IMSS Ley 73",
+    h1="¿Te conviene pensionarte a los 60 o a los 65?",
+    desc="Compara cuánto recibirías de pensión del IMSS por Ley 73 a los 60, 61, 62, 63, 64 y 65 años, y cuánto dinero juntarías en total hasta los 80.",
+    intro="Cada año que esperas tu pensión sube 5 %, pero la cobras menos tiempo. Aquí ves las dos cosas lado a lado.",
+    campos=[
+        dict(id="sp", label="Salario promedio diario de tus últimas 250 semanas ($)", value=600, step=1),
+        dict(id="sem", label="Semanas cotizadas hoy", value=1150, step=1),
+        dict(id="sigue", label="¿Sigues cotizando mientras esperas?", type="select", value=0,
+             opciones=[(0, "No"), (1, "Sí, 52 semanas más por año")]),
+    ],
+    js="""
+if (v.sem < 500) return '<p class="alerta">Con menos de 500 semanas no hay pensión por Ley 73.</p>';
+var TABLA=[[1,80,0.563],[1.25,77.11,0.814],[1.5,58.18,1.178],[1.75,49.23,1.43],[2,42.67,1.615],[2.25,37.65,1.756],[2.5,33.68,1.868],[2.75,30.48,1.958],[3,27.83,2.033],[3.25,25.6,2.096],[3.5,23.7,2.149],[3.75,22.07,2.195],[4,20.65,2.235],[4.25,19.39,2.271],[4.5,18.29,2.302],[4.75,17.3,2.33],[5,16.41,2.355],[5.25,15.61,2.377],[5.5,14.88,2.398],[5.75,14.22,2.416],[6,13.62,2.433],[999,13,2.45]];
+function pen(sem,edad){ var sp=Math.min(v.sp,25*UMA), ve=Math.round(sp/SM*100)/100, f; for(var i=0;i<TABLA.length;i++){ if(ve<=TABLA[i][0]){f=TABLA[i];break;} }
+ var x=sem-500, a=Math.floor(x/52), r=x%52, ae=a+(r>26?1:(r>=13?0.5:0)); var base=sp*MES*(f[1]+f[2]*ae)/100;
+ var ca=Math.max(base,Math.min(base*1.15,sp*MES)); var fe={60:.75,61:.8,62:.85,63:.9,64:.95,65:1}[edad]; return Math.max(ca*fe*1.11, SM*MES); }
+var filas='', mejor=0, mejorE=60;
+for (var e=60;e<=65;e++){ var s=v.sem+(v.sigue?52*(e-60):0), m=pen(s,e), tot=m*13*(80-e); if(tot>mejor){mejor=tot;mejorE=e;}
+ filas+='<tr><td>'+e+' años</td><td>'+dinero(m)+' al mes</td><td>'+dinero(tot)+'</td></tr>'; }
+return '<p class="grande">Hasta los 80 años juntas más pensionándote a los '+mejorE+'</p>'+
+ '<table><tr><th>Edad</th><th>Pensión</th><th>Total hasta los 80 (con aguinaldo)</th></tr>'+filas+'</table>'+
+ '<p class="nota">Suponemos que vives hasta los 80 y que recibes 13 pagos al año (12 meses + aguinaldo). Las cantidades están en pesos de 2026; la pensión sube cada año con la inflación.</p>';
+""",
+    explicacion="""
+<p>En la Ley 73, a los 60 años cobras el <b>75 %</b> de lo que te tocaría a los 65, y sube 5 % por cada año que esperas (80 %, 85 %, 90 %, 95 % y 100 %). Si sigues cotizando mientras esperas, también suben tus semanas y tu porcentaje.</p>
+<p>Pensionarte antes da menos al mes pero lo cobras más años. La tabla compara el total que juntarías hasta los 80 años para que decidas con números.</p>""",
+    faqs=[
+        ("¿Cuánto pierdo si me pensiono a los 60?", "Cobras 75 % de lo que te tocaría a los 65, es decir, 25 % menos cada mes, de por vida."),
+        ("¿Conviene esperar a los 65?", "Depende de tu salud, de si puedes seguir cotizando y de si necesitas el dinero ya. Si sigues cotizando, esperar casi siempre da más al mes."),
+    ],
+    producto="pension",
+    fuentes="Ley del Seguro Social de 1973 (arts. 167 y 171), INEGI (UMA 2026), CONASAMI (salario mínimo 2026).",
+))
+
+C.append(dict(
+    slug="calculadora-imc-indice-de-masa-corporal",
+    categoria="Salud y bienestar",
+    titulo="Calculadora de IMC (índice de masa corporal) para adultos",
+    h1="Calculadora de IMC (índice de masa corporal)",
+    desc="Calcula tu índice de masa corporal con tu peso y tu estatura y ve en qué categoría estás según la OMS: bajo peso, normal, sobrepeso u obesidad.",
+    intro="El IMC relaciona tu peso con tu estatura. Es una guía rápida para adultos, no un diagnóstico.",
+    campos=[
+        dict(id="peso", label="Tu peso (kg)", value=75, step=0.1),
+        dict(id="est", label="Tu estatura (cm)", value=165, step=1),
+    ],
+    js="""
+var m=v.est/100; if(m<=0) return '<p class="alerta">Escribe tu estatura en centímetros.</p>';
+var imc=v.peso/(m*m), c, cl='ok';
+if(imc<18.5){c='Bajo peso';cl='aviso';} else if(imc<25){c='Peso normal';} else if(imc<30){c='Sobrepeso';cl='aviso';} else if(imc<35){c='Obesidad grado 1';cl='alerta';} else if(imc<40){c='Obesidad grado 2';cl='alerta';} else {c='Obesidad grado 3';cl='alerta';}
+var min=18.5*m*m, max=24.9*m*m;
+return '<p class="grande '+cl+'">IMC '+num(imc,1)+': '+c+'</p>'+
+ '<p>Para tu estatura, el peso del rango normal va de <b>'+num(min,1)+' a '+num(max,1)+' kg</b>.</p>'+
+ '<p class="nota">El IMC no distingue músculo de grasa. Mide también tu cintura: en mujeres, más de 80 cm, y en hombres, más de 90 cm, se considera riesgo en población mexicana. Consulta a tu médico.</p>';
+""",
+    explicacion="""
+<p><b>IMC = peso (kg) ÷ estatura (m)²</b>. Ejemplo: 75 kg y 1.65 m → 75 ÷ 2.72 = 27.5.</p>
+<table><tr><th>IMC</th><th>Categoría (OMS)</th></tr><tr><td>Menos de 18.5</td><td>Bajo peso</td></tr><tr><td>18.5 a 24.9</td><td>Normal</td></tr><tr><td>25 a 29.9</td><td>Sobrepeso</td></tr><tr><td>30 a 34.9</td><td>Obesidad grado 1</td></tr><tr><td>35 a 39.9</td><td>Obesidad grado 2</td></tr><tr><td>40 o más</td><td>Obesidad grado 3</td></tr></table>""",
+    faqs=[
+        ("¿Cuál es un IMC normal?", "De 18.5 a 24.9 según la Organización Mundial de la Salud."),
+        ("¿El IMC sirve para niños?", "No. En niños y adolescentes se usan tablas por edad y sexo."),
+    ],
+    producto="ayuno",
+    fuentes="Organización Mundial de la Salud (clasificación del IMC); NOM-008-SSA3-2017 y Secretaría de Salud (circunferencia de cintura). Información general; no sustituye la consulta médica.",
+))
+
+C.append(dict(
+    slug="interpretar-glucosa-en-ayunas",
+    categoria="Salud y bienestar",
+    titulo="¿Mi glucosa está bien? Interpreta tu glucosa en ayunas",
+    h1="¿Tu glucosa en ayunas está bien?",
+    desc="Escribe tu nivel de glucosa en ayunas (mg/dL) y te decimos si está normal, en rango de prediabetes o de diabetes según la Asociación Americana de Diabetes.",
+    intro="La glucosa en ayunas se mide después de 8 horas sin comer. Escribe tu resultado en mg/dL.",
+    campos=[dict(id="g", label="Glucosa en ayunas (mg/dL)", value=92, step=1)],
+    js="""
+var g=v.g, c, cl;
+if(g<70){c='Baja (hipoglucemia)';cl='alerta';} else if(g<100){c='Normal';cl='ok';} else if(g<126){c='Rango de prediabetes';cl='aviso';} else {c='Rango de diabetes';cl='alerta';}
+return '<p class="grande '+cl+'">'+g+' mg/dL: '+c+'</p>'+
+ (g<70?'<p class="alerta">Si tienes sudor, temblor o mareo, come o toma algo con azúcar y busca atención médica.</p>':'')+
+ '<p class="nota">Una sola medición no es diagnóstico. El médico lo confirma con otra prueba. Anota tus resultados con fecha y hora y llévalos a tu consulta.</p>';
+""",
+    explicacion="""
+<table><tr><th>Glucosa en ayunas</th><th>Resultado</th></tr><tr><td>Menos de 70 mg/dL</td><td>Baja</td></tr><tr><td>70 a 99 mg/dL</td><td>Normal</td></tr><tr><td>100 a 125 mg/dL</td><td>Prediabetes</td></tr><tr><td>126 mg/dL o más (en dos pruebas)</td><td>Diabetes</td></tr></table>
+<p>Mide en ayunas (8 horas sin comer, solo agua), de preferencia en la mañana.</p>""",
+    faqs=[
+        ("¿Cuál es la glucosa normal en ayunas?", "De 70 a 99 mg/dL."),
+        ("¿110 de glucosa en ayunas es malo?", "Está en rango de prediabetes (100 a 125). Consulta a tu médico; con cambios en la alimentación y actividad muchas veces se puede revertir."),
+    ],
+    producto="salud",
+    fuentes="American Diabetes Association, Standards of Care in Diabetes. Información general; no sustituye la consulta médica.",
+))
+
+C.append(dict(
+    slug="ocupacion-minima-airbnb-para-no-perder",
+    categoria="Airbnb y rentas",
+    titulo="¿Cuántas noches necesitas rentar tu Airbnb para no perder dinero?",
+    h1="¿Cuántas noches al mes necesita tu Airbnb para no perder?",
+    desc="Calcula la ocupación mínima de tu Airbnb para cubrir renta o hipoteca, servicios y limpiezas, y cuántas noches necesitas para llegar a tu meta de ganancia.",
+    intro="Antes de abrir tu Airbnb, saca este número: cuántas noches al mes tienes que rentar solo para salir tablas.",
+    campos=[
+        dict(id="precio", label="Precio por noche ($)", value=1200, step=10),
+        dict(id="fijos", label="Gastos fijos al mes: renta o hipoteca, servicios, internet ($)", value=9000, step=100),
+        dict(id="limp", label="Limpieza por estancia ($)", value=250, step=10),
+        dict(id="noches", label="Noches promedio por estancia", value=2.5, step=0.5),
+        dict(id="desc", label="Comisión + retención de ISR (%)", value=7, step=0.5),
+        dict(id="meta", label="Ganancia que quieres al mes ($)", value=8000, step=100),
+    ],
+    js="""
+var neto=v.precio*(1-v.desc/100)-v.limp/Math.max(v.noches,1); if(neto<=0) return '<p class="alerta">Con ese precio cada noche pierde dinero: sube el precio o baja la limpieza.</p>';
+var n=v.fijos/neto, nm=(v.fijos+v.meta)/neto;
+return '<p class="grande">'+Math.ceil(n)+' noches al mes ('+num(n/30*100,0)+' %)</p>'+
+ '<table><tr><td>Te queda por noche (sin gastos fijos)</td><td>'+dinero(neto)+'</td></tr>'+
+ '<tr><td>Noches para ganar '+dinero(v.meta)+'</td><td>'+Math.ceil(nm)+' ('+num(nm/30*100,0)+' %)</td></tr></table>'+
+ (nm>30?'<p class="alerta">Tu meta necesita más de 30 noches al mes: con estos números no se alcanza. Sube el precio o baja gastos.</p>':'')+
+ '<p class="nota">Si tu zona suele tener menos ocupación que el resultado, el negocio es riesgoso con estos números.</p>';
+""",
+    explicacion="""
+<p>Noches para no perder = <b>gastos fijos ÷ (precio por noche − comisión − ISR − limpieza por noche)</b>. La limpieza se reparte entre las noches de cada estancia.</p>""",
+    faqs=[
+        ("¿Qué ocupación necesita un Airbnb para ser rentable?", "Depende de tus gastos y tu precio. Muchos anfitriones buscan que el punto de equilibrio quede abajo de 50 % para tener margen en temporada baja."),
+    ],
+    producto="anfitrion_cero",
+    fuentes="Centro de ayuda de Airbnb (comisiones), Ley del ISR (art. 113-A).",
+))
+
+C.append(dict(
+    slug="ajustar-porciones-de-una-receta",
+    categoria="Cocina",
+    titulo="Calculadora para ajustar porciones de una receta",
+    h1="Ajusta las porciones de tu receta",
+    desc="Pon para cuántas personas es tu receta y para cuántas quieres cocinar, y te decimos cuánto usar de cada ingrediente.",
+    intro="¿La receta es para 4 y vienen 10? Escribe hasta 5 cantidades de la receta y te las ajustamos.",
+    campos=[
+        dict(id="de", label="La receta es para (personas)", value=4, step=1),
+        dict(id="a", label="Quiero cocinar para (personas)", value=10, step=1),
+        dict(id="i1", label="Ingrediente 1 (cantidad original)", value=500, step="any", ayuda="Gramos, tazas, piezas: la unidad que sea."),
+        dict(id="i2", label="Ingrediente 2", value=2, step="any"),
+        dict(id="i3", label="Ingrediente 3", value=1.5, step="any"),
+        dict(id="i4", label="Ingrediente 4", value=0, step="any"),
+        dict(id="i5", label="Ingrediente 5", value=0, step="any"),
+    ],
+    js="""
+if(v.de<=0) return '<p class="alerta">Escribe para cuántas personas es la receta.</p>';
+var f=v.a/v.de, filas='';
+[v.i1,v.i2,v.i3,v.i4,v.i5].forEach(function(x,i){ if(x>0) filas+='<tr><td>Ingrediente '+(i+1)+': '+num(x,2)+'</td><td>'+num(x*f,2)+'</td></tr>'; });
+return '<p class="grande">Multiplica todo por '+num(f,2)+'</p><table>'+filas+'</table>'+
+ '<p class="nota">La sal y los condimentos súbelos poco a poco y prueba. En la freidora de aire no llenes de más la canastilla: si la cantidad crece, cocina en tandas con el mismo tiempo.</p>';
+""",
+    explicacion="""<p>Factor = <b>personas que quieres ÷ personas de la receta</b>. Multiplica cada ingrediente por ese número. El tiempo de cocción casi no cambia si cocinas en tandas; en horno con un molde más grande, revisa antes.</p>""",
+    faqs=[("¿Cómo ajusto una receta para más personas?", "Divide las personas que quieres entre las de la receta y multiplica cada ingrediente por ese número.")],
+    producto="freidora",
+    fuentes="Regla de proporción estándar de cocina.",
+))
